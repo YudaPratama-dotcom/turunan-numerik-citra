@@ -10,3 +10,15 @@ venv/
 .idea/
 .vscode/
 *.log
+
+# Dokumen & Laporan Tugas
+*.docx
+*.pdf
+*.ipynb
+
+# Skrip Pengujian & Utilitas Lokal
+colab_implementation.py
+generate_report_doc.py
+numerical_deriv.py
+run.bat
+sample_objects.png

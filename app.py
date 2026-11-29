@@ -10,7 +10,6 @@ import base64
 from flask import Flask, request, jsonify, send_from_directory
 from PIL import Image
 
-from numerical_deriv import NumericalDerivativeEngine
 from image_deriv import ImageDerivativeEngine
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -25,67 +24,6 @@ def index():
 @app.route("/<path:path>")
 def static_files(path):
     return send_from_directory(STATIC_DIR, path)
-
-@app.route("/api/methods", methods=["GET"])
-def get_methods():
-    return jsonify({
-        "status": "success",
-        "data": NumericalDerivativeEngine.get_supported_methods()
-    })
-
-@app.route("/api/sample_table", methods=["GET"])
-def get_sample_table():
-    # Data dari Slide 27 PDF Rinaldi Munir
-    return jsonify({
-        "status": "success",
-        "source": "Slide 27 - Bahan Kuliah IF4058 Rinaldi Munir",
-        "x": [1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5],
-        "y": [3.669, 4.482, 5.474, 6.686, 8.166, 9.974, 12.182],
-        "h": 0.2
-    })
-
-@app.route("/api/calculate_table", methods=["POST"])
-def calculate_table():
-    try:
-        data = request.json or {}
-        x_arr = data.get("x", [])
-        y_arr = data.get("y", [])
-        x_target = float(data.get("x_target"))
-        method_id = data.get("method_id")
-        h = data.get("h", None)
-        if h is not None and h != "":
-            h = float(h)
-        else:
-            h = None
-
-        if len(x_arr) != len(y_arr) or len(x_arr) < 2:
-            return jsonify({"status": "error", "message": "Data x dan y harus memiliki panjang yang sama dan minimal 2 titik!"}), 400
-
-        result = NumericalDerivativeEngine.parse_table_and_eval(x_arr, y_arr, x_target, method_id, h)
-        return jsonify({"status": "success", "data": result})
-
-    except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 400
-
-@app.route("/api/calculate_function", methods=["POST"])
-def calculate_function():
-    try:
-        data = request.json or {}
-        expr_str = data.get("function_expr", "").strip()
-        x_target = float(data.get("x_target"))
-        h = float(data.get("h"))
-        method_id = data.get("method_id")
-
-        if not expr_str:
-            return jsonify({"status": "error", "message": "Ekspresi fungsi matematika tidak boleh kosong!"}), 400
-        if h <= 0:
-            return jsonify({"status": "error", "message": "Langkah h harus lebih besar dari 0!"}), 400
-
-        result = NumericalDerivativeEngine.evaluate_symbolic_func(expr_str, x_target, h, method_id)
-        return jsonify({"status": "success", "data": result})
-
-    except Exception as e:
-        return jsonify({"status": "error", "message": f"Kesalahan evaluasi fungsi: {str(e)}"}), 400
 
 # ==========================================
 # ENDPOINT PENGOLAHAN CITRA & DETEKSI OBJEK
