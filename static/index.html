@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deteksi Objek Citra Grayscale Berbasis Turunan Numerik 2D</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Header -->
+  <header class="bg-indigo-800 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur flex items-center justify-center border border-white/20 text-indigo-200">
+          <i class="fa-solid fa-shapes text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Deteksi Objek Citra Grayscale Berbasis Turunan Numerik 2D</h1>
+          <p class="text-xs text-indigo-200">Implementasi Beda Hingga Spasial (Slide 36–43) • Mata Kuliah Metode Numerik (xxxx)</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-900/60 border border-indigo-700/60 text-indigo-200 rounded-lg text-xs font-medium">
+          <i class="fa-solid fa-circle-check text-emerald-400 text-[10px]"></i>
+          <span>Mode: Full Numerical Samples</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- Info Alert Khusus Dosen -->
+    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl shadow-sm flex items-start justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <i class="fa-solid fa-circle-info text-indigo-600 mt-1 text-lg"></i>
+        <div class="text-xs sm:text-sm text-slate-700">
+          <span class="font-bold text-indigo-900 block">Sistem Komputasi Metode Numerik Terverifikasi:</span>
+          <p class="mt-0.5">
+            Aplikasi mengonversi citra ke matriks intensitas derajat keabuan f(x, y), mengeksekusi turunan beda hingga (fx, fy, G, dan ∇²f), melokalisasi objek melalui kontur biner, serta menyajikan <strong>5 matriks sampel angka berukuran 5x5</strong> dan <strong>tabel koordinat numerik parameter geometri objek</strong>.
+          </p>
+        </div>
+      </div>
+      <span class="hidden md:inline-flex px-3 py-1 bg-white border border-indigo-200 text-indigo-700 rounded-lg text-xs font-semibold shadow-xs">
+        Slide 36–43 ITB
+      </span>
+    </div>
+
+    <!-- Pilihan Koleksi Dataset (Kaggle & Bahan Kuliah) -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-database text-indigo-600"></i> Pilih Dataset Citra (Kaggle & Bahan Kuliah)
+        </h2>
+        <span class="text-xs text-slate-500">Klik salah satu dataset di bawah atau unggah gambar sendiri</span>
+      </div>
+
+      <!-- Tombol-tombol Preset Dataset -->
+      <div id="dataset-buttons-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-1">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+
+      <!-- Opsi Upload Gambar Sendiri -->
+      <div class="pt-2 flex flex-wrap items-center gap-3">
+        <label for="img-upload-input" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-indigo-300 hover:border-indigo-600 bg-indigo-50/50 hover:bg-indigo-50 text-xs font-semibold text-indigo-700 cursor-pointer transition">
+          <i class="fa-solid fa-cloud-arrow-up text-indigo-600"></i>
+          <span id="upload-label">Unggah Gambar Sendiri (JPG/PNG)...</span>
+        </label>
+        <input type="file" id="img-upload-input" accept="image/*" class="hidden">
+        <span class="text-[11px] text-slate-400">💡 Tip: Klik langsung pada area citra asli di bawah untuk menginspeksi nilai angka pada piksel tersebut!</span>
+      </div>
+    </div>
+
+    <!-- Kontrol Parameter & Metode -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+      <div class="md:col-span-4">
+        <label class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">Metode Turunan Numerik 2D</label>
+        <select id="img-method-select" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          <option value="central_gradient" selected>Turunan Pertama: Selisih Pusat (Slide 39)</option>
+          <option value="forward_gradient">Turunan Pertama: Selisih Maju (Slide 36-37)</option>
+          <option value="laplacian_central">Turunan Kedua: Operator Laplace / Laplacian (Slide 40)</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-4 space-y-1">
+        <div class="flex justify-between items-center text-xs">
+          <label class="font-semibold text-slate-600 uppercase tracking-wider">Nilai Ambang (Threshold T)</label>
+          <span id="threshold-val-display" class="font-mono font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-200">35.0</span>
+        </div>
+        <input type="range" id="threshold-slider" min="5" max="150" step="1" value="35" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+        <div class="flex justify-between text-[10px] text-slate-400">
+          <span>Sensitif (Banyak Tepi)</span>
+          <span>T = 35.0</span>
+          <span>Ketat (Tepi Kuat Saja)</span>
+        </div>
+      </div>
+
+      <div class="md:col-span-4 flex items-center justify-end">
+        <button id="btn-process-image" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
+          <i class="fa-solid fa-play"></i>
+          <span>Jalankan Deteksi Objek</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tampilan Galeri Citra Visual -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      
+      <!-- 1. Citra Asli Grayscale -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-regular fa-image text-indigo-600"></i> Citra Asli f(x, y)
+          </span>
+          <span id="badge-dims" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">240x240</span>
+        </div>
+        <div class="w-full aspect-square bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center p-1 relative group cursor-crosshair">
+          <img id="img-view-original" class="max-w-full max-h-full object-contain" alt="Citra Asli">
+          <div class="absolute inset-0 bg-indigo-900/10 opacity-0 group-hover:opacity-100 transition flex items-end justify-center pb-2 pointer-events-none">
+            <span class="bg-black/75 text-white text-[10px] px-2 py-1 rounded-md">Klik untuk inspeksi koordinat</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2 text-center">Titik inspeksi aktif: <span id="label-active-inspect" class="font-mono font-bold text-indigo-600">(X=--, Y=--)</span></p>
+      </div>
+
+      <!-- 2. Peta Tepi Hasil Turunan Numerik -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-wave-square text-amber-600"></i> Peta Tepi Biner
+          </span>
+          <span id="badge-edge-pct" class="text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded font-mono font-bold">-- % tepi</span>
+        </div>
+        <div class="w-full aspect-square bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center p-1">
+          <img id="img-view-edge" class="max-w-full max-h-full object-contain" alt="Peta Tepi Biner">
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2 text-center">Berdasarkan Ambang Batas (G ≥ T)</p>
+      </div>
+
+      <!-- 3. Hasil Deteksi Objek & Bounding Box -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-bullseye text-emerald-600"></i> Objek Terdeteksi
+          </span>
+          <span id="badge-obj-count" class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-mono font-bold">0 Objek</span>
+        </div>
+        <div class="w-full aspect-square bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center p-1">
+          <img id="img-view-objects" class="max-w-full max-h-full object-contain" alt="Deteksi Objek">
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2 text-center">Bounding Box hijau neon + Centroid merah</p>
+      </div>
+
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BAGIAN UTAMA DOSEN 1: SAMPEL MATRIKS ANGKA 5x5            -->
+    <!-- ========================================================== -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
+      <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3 gap-2">
+        <div>
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-table-cells text-indigo-600"></i> Sampel Matriks Angka 5x5 di Sekitar Area Tepi Objek
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Membuktikan operasi beda hingga numerik berlangsung pada level matriks piksel individual berkoordinat.</p>
+        </div>
+        <div id="matrix-coord-badge" class="text-xs font-mono bg-indigo-50 text-indigo-800 px-3 py-1 rounded-lg border border-indigo-200 font-bold">
+          Koordinat X: -- | Y: --
+        </div>
+      </div>
+
+      <!-- Grid 5 Matriks Angka -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-center text-xs">
+        
+        <!-- Matriks f -->
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-700 block mb-1.5 text-[11px]">1. Intensitas Asli f(x, y)</span>
+          <div id="mat-f-table" class="overflow-x-auto font-mono text-[11px]"></div>
+        </div>
+
+        <!-- Matriks fx -->
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <span class="font-bold text-indigo-700 block mb-1.5 text-[11px]">2. Turunan Horisontal (fx)</span>
+          <div id="mat-fx-table" class="overflow-x-auto font-mono text-[11px]"></div>
+        </div>
+
+        <!-- Matriks fy -->
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <span class="font-bold text-indigo-700 block mb-1.5 text-[11px]">3. Turunan Vertikal (fy)</span>
+          <div id="mat-fy-table" class="overflow-x-auto font-mono text-[11px]"></div>
+        </div>
+
+        <!-- Matriks G -->
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <span class="font-bold text-amber-700 block mb-1.5 text-[11px]">4. Kekuatan Tepi (G)</span>
+          <div id="mat-G-table" class="overflow-x-auto font-mono text-[11px]"></div>
+        </div>
+
+        <!-- Matriks Biner -->
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <span class="font-bold text-emerald-700 block mb-1.5 text-[11px]">5. Biner (0 / 255)</span>
+          <div id="mat-bin-table" class="overflow-x-auto font-mono text-[11px]"></div>
+        </div>
+
+      </div>
+
+      <!-- Box Verifikasi Manual Hitungan 1 Piksel Spesifik -->
+      <div class="bg-indigo-50/70 p-4 rounded-xl border border-indigo-200/80 space-y-2">
+        <span class="text-xs font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-calculator text-indigo-600"></i> Verifikasi Hitungan Manual Numerik pada Piksel Pusat
+        </span>
+        <div id="manual-trace-content" class="text-xs text-slate-700 font-mono space-y-1">
+          <!-- Diisi otomatis oleh JavaScript -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BAGIAN UTAMA DOSEN 2: TABEL DATA NUMERIK OBJEK            -->
+    <!-- ========================================================== -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-list-ol text-emerald-600"></i> Tabel Data Numerik Parameter Geometri Objek
+        </h3>
+        <span class="text-xs text-slate-400">Koordinat Bounding Box & Pusat Massa</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-semibold">
+              <th class="p-2.5">ID Objek</th>
+              <th class="p-2.5">X<sub>min</sub></th>
+              <th class="p-2.5">Y<sub>min</sub></th>
+              <th class="p-2.5">Lebar (W)</th>
+              <th class="p-2.5">Tinggi (H)</th>
+              <th class="p-2.5">Pusat Massa (cx, cy)</th>
+              <th class="p-2.5">Luas (Piksel)</th>
+              <th class="p-2.5">Rata-rata Gradien</th>
+            </tr>
+          </thead>
+          <tbody id="objects-table-body" class="divide-y divide-slate-100 text-slate-600 font-mono">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
+    Aplikasi Turunan Numerik 2D & Deteksi Objek • Mata Kuliah Metode Numerik (xxxx)
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
