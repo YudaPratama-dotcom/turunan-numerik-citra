@@ -192,9 +192,7 @@ class ImageDerivativeEngine:
         # Thresholding biner
         binary_edge = np.where(edge_strength >= threshold, 255, 0).astype(np.uint8)
 
-        # ==========================================
         # DETEKSI OBJEK (BOUNDING BOX & CENTROID)
-        # ==========================================
         kernel = np.ones((3, 3), np.uint8)
         closed_edge = cv2.morphologyEx(binary_edge, cv2.MORPH_CLOSE, kernel)
         contours, _ = cv2.findContours(closed_edge, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -235,9 +233,7 @@ class ImageDerivativeEngine:
         # Urutkan objek dari area terbesar
         detected_objects.sort(key=lambda item: item["area"], reverse=True)
 
-        # ==========================================
-        # SAMPEL MATRIKS ANGKA 5x5 (PERMINTAAN DOSEN)
-        # ==========================================
+        # SAMPEL MATRIKS ANGKA 5x5 
         if inspect_point and len(inspect_point) == 2:
             target_x, target_y = int(inspect_point[0]), int(inspect_point[1])
             center_r = int(max(2, min(M - 3, target_y)))
