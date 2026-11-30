@@ -33,9 +33,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 });
 
-// ==========================================
 // DATASET PRESETS & GAMBAR 2D
-// ==========================================
 async function initDatasetButtons() {
   const container = document.getElementById("dataset-buttons-container");
   try {
